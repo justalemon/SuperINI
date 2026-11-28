@@ -137,6 +137,10 @@ export function parse(ini: string, options?: ParserOptions): object {
                 throw new ParseError(`Invalid Section Name: ${sectionMatch[1]}`);
             }
 
+            if (sectionMatch[1].length === 0) {
+                throw new ParseError(`Section name is empty`);
+            }
+
             if (lastSection !== "*" && !obj[lastSection] && !options.skipEmptySections) {
                 obj[lastSection] = Object.create(null);
             }
