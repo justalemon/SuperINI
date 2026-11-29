@@ -82,6 +82,10 @@ export interface ParserOptions {
     emptySectionName?: string;
 }
 
+function unescapeUnsafe(s: string, o: ParserOptions) {
+    return o.skipCharacterEscapes ? s : s.replace(reEscapedChars, (_, c) => c === "\\" ? "\\" : c === "n" ? "\n" : "\r");
+}
+
 /**
  * Parses an INI string.
  * @param ini The INI to parse as a string.
@@ -108,6 +112,7 @@ export function parse(ini: string, options?: ParserOptions): object {
     const obj: any = Object.create(null);
     let lastSection = emptySectionName;
     let lastList: string | null = null;
+    let emptySectionHeaderExplicit = false;
 
     for (let line of ini.split(/\r\n|\r|\n/)) {
         // Ignore comments and empty lines
@@ -126,14 +131,16 @@ export function parse(ini: string, options?: ParserOptions): object {
                 continue;
             }
 
+            const l = unescapeUnsafe(listMatch[1], options);
+
             if (options.flattenLists) {
                 if (obj[lastSection][lastList] === "") {
-                    obj[lastSection][lastList] = listMatch[1];
+                    obj[lastSection][lastList] = l;
                 } else {
-                    obj[lastSection][lastList] += " " + listMatch[1];
+                    obj[lastSection][lastList] += " " + l;
                 }
             } else {
-                obj[lastSection][lastList].push(listMatch[1]);
+                obj[lastSection][lastList].push(l);
             }
             continue;
         }
@@ -148,11 +155,13 @@ export function parse(ini: string, options?: ParserOptions): object {
         // Parse Sections
         const sectionMatch = line.match(reSection);
         if (sectionMatch && sectionMatch[1] !== undefined) {
-            if (["__proto__", "constructor", "prototype"].includes(sectionMatch[1])) {
-                throw new ParseError(`Invalid Section Name: ${sectionMatch[1]}`);
+            const s = unescapeUnsafe(sectionMatch[1], options);
+
+            if (["__proto__", "constructor", "prototype"].includes(s)) {
+                throw new ParseError(`Invalid Section Name: ${s}`);
             }
 
-            if (sectionMatch[1].length === 0) {
+            if (s.length === 0) {
                 throw new ParseError(`Section name is empty`);
             }
 
@@ -160,49 +169,52 @@ export function parse(ini: string, options?: ParserOptions): object {
                 obj[lastSection] = Object.create(null);
             }
 
-            if (obj[sectionMatch[1]] && options.disallowDuplicatedSections) {
-                throw new ParseError(`Detected duplicated section: [${sectionMatch[1]}]`)
+            if (obj[s] && options.disallowDuplicatedSections) {
+                throw new ParseError(`Detected duplicated section: [${s}]`)
             }
 
-            lastSection = sectionMatch[1];
+            lastSection = s;
+
+            if (s === emptySectionName) {
+                emptySectionHeaderExplicit = true;
+            }
+
             continue;
         }
 
         // Parse Values
         const valueMatch = line.match(reValue);
         if (valueMatch && valueMatch[1]) {
-            if (unsafeNames.includes(valueMatch[1])) {
-                throw new ParseError(`Invalid Key Name: ${valueMatch[1]}`);
+            const k = unescapeUnsafe(valueMatch[1], options);
+
+            if (unsafeNames.includes(k)) {
+                throw new ParseError(`Invalid Key Name: ${k}`);
             }
 
-            if (lastSection === emptySectionName && options.disallowKeyWithNoSection) {
-                throw new ParseError(`Detected key with no section: ${valueMatch[1]}`)
+            if (lastSection === emptySectionName && !emptySectionHeaderExplicit && options.disallowKeyWithNoSection) {
+                throw new ParseError(`Detected key with no section: ${k}`)
             }
 
             if (!obj[lastSection]) {
                 obj[lastSection] = Object.create(null);
             }
 
-            if (Object.hasOwn(obj[lastSection], valueMatch[1]) && options.disallowDuplicatedKeys) {
-                throw new ParseError(`Detected duplicated key: ${valueMatch[1]} in section [${lastSection}]`)
+            if (Object.hasOwn(obj[lastSection], k) && options.disallowDuplicatedKeys) {
+                throw new ParseError(`Detected duplicated key: ${k} in section [${lastSection}]`)
             }
 
-            if (valueMatch[2] === "") {
-                lastList = valueMatch[1];
+            let value = unescapeUnsafe(valueMatch[2] ?? "", options);
+
+            if (value === "") {
+                lastList = k;
                 continue;
             }
-
-            let value = valueMatch[2] ?? "";
 
             if (value.startsWith("\"") && value.endsWith("\"")) {
                 value = value.substring(1, value.length - 1);
             }
 
-            if (options.skipCharacterEscapes) {
-                obj[lastSection][valueMatch[1]] = value;
-            } else {
-                obj[lastSection][valueMatch[1]] = value.replace(reEscapedChars, (_, c) => c === "\\" ? "\\" : c === "n" ? "\n" : "\r");
-            }
+            obj[lastSection][k] = value;
             continue;
         }
 
@@ -273,9 +285,19 @@ export function dump(obj: Record<string, Record<string, any>>, options?: DumpOpt
             continue;
         }
 
-        str += `[${escapeUnsafe(sectionName, options)}]\n`;
+        const s = escapeUnsafe(sectionName, options);
+
+        if (s.includes("[") || s.includes("]")) {
+            throw new DumpError(`Invalid section name: ${sectionName}`);
+        }
+
+        str += `[${s}]\n`;
 
         for (const key of Object.keys(sectionValues)) {
+            if (key.includes("=")) {
+                throw new DumpError(`Key includes key-value separator: ${key}`);
+            }
+
             const value = sectionValues[key];
             const type = typeof(value);
 
