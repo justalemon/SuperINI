@@ -130,6 +130,7 @@ export function parse(ini: string, options?: ParserOptions): object {
             } else {
                 obj[lastSection][lastList].push(listMatch[1]);
             }
+            continue;
         }
         // Handle empty keys
         if (lastList) {
