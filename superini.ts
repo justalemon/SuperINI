@@ -2,6 +2,7 @@ const reSection = /^\s*\[\s*([^\]]*?)\s*\]\s*$/;
 const reValue = /^\s*([\w\.\-\_]+)\s*=\s*(.*?)\s*$/;
 const reComment = /^\s*[#;].*$/;
 const reListValue = /^\s+(.*)\s*$/
+const reEscapedChars = /\\([\\nr])/g
 
 /**
  * Base Error class for all SuperINI errors.
@@ -186,7 +187,7 @@ export function parse(ini: string, options?: ParserOptions): object {
             if (options.skipNewLineEscape) {
                 obj[lastSection][valueMatch[1]] = value;
             } else {
-                obj[lastSection][valueMatch[1]] = value.replaceAll("\\\\", "\\").replaceAll("\\n", "\n").replaceAll("\\r", "\r");
+                obj[lastSection][valueMatch[1]] = value.replace(reEscapedChars, (_, c) => c === "\\" ? "\\" : c === "n" ? "\n" : "\r");
             }
         }
     }
