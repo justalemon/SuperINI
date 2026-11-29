@@ -198,7 +198,11 @@ export function parse(ini: string, options?: ParserOptions): object {
             } else {
                 obj[lastSection][valueMatch[1]] = value.replace(reEscapedChars, (_, c) => c === "\\" ? "\\" : c === "n" ? "\n" : "\r");
             }
+            continue;
         }
+
+        // Line didn't match anything
+        throw new ParseError(`Line is not valid INI: ${line}`);
     }
 
     // Handle last empty key
