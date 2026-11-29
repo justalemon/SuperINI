@@ -1,15 +1,16 @@
 on:
   release:
     types:
-      - created
+      - published
   push:
   pull_request:
+
+env:
+  PNPM_CONFIG_MINIMUM_RELEASE_AGE: 0
 
 jobs:
   main:
     runs-on: ubuntu-24.04
-    env:
-      PNPM_CONFIG_MINIMUM_RELEASE_AGE: 0
     steps:
       - uses: actions/checkout@v7.0.1
       - uses: justalemon/VersionPatcher@v0.10
@@ -26,3 +27,42 @@ jobs:
       - run: pnpm install --frozen-lockfile --ignore-scripts
       - run: pnpm build
       - run: pnpm test
+  publish-github:
+    needs: main
+    runs-on: ubuntu-24.04
+    if: ${{ github.event_name == 'release' || (github.event_name == 'push' && github.ref_name == github.event.repository.default_branch) }}
+    permissions:
+      contents: read
+      packages: write
+    steps:
+      - uses: actions/checkout@v7.0.1
+      - uses: justalemon/VersionPatcher@v0.10
+        with:
+          version: 0.1.0-dev.${{ github.run_number }}
+          use-tag: true
+          npm-files: "package.json"
+      - run: >-
+          sed -i 's#"name": *"superini"#"name": "@justalemon/superini"#' package.json
+      - uses: pnpm/setup@v3.2.0
+        with:
+          runtime: node@22
+          cache: true
+          save-cache: true
+          install: false
+      - uses: actions/setup-node@v7.1.0
+        with:
+          node-version: "22"
+          registry-url: "https://npm.pkg.github.com"
+          scope: "@justalemon"
+          package-manager-cache: false
+      - run: pnpm install --frozen-lockfile --ignore-scripts
+      - run: pnpm build
+      - run: |
+          if [ "$EVENT_NAME" = "release" ]; then
+            pnpm publish --no-git-checks
+          else
+            pnpm publish --no-git-checks --tag dev
+          fi
+        env:
+          NODE_AUTH_TOKEN: ${{ github.token }}
+          EVENT_NAME: ${{ github.event_name }}
