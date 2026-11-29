@@ -157,7 +157,7 @@ export function parse(ini: string, options?: ParserOptions): object {
         if (sectionMatch && sectionMatch[1] !== undefined) {
             const s = unescapeUnsafe(sectionMatch[1], options);
 
-            if (["__proto__", "constructor", "prototype"].includes(s)) {
+            if (unsafeNames.includes(s)) {
                 throw new ParseError(`Invalid Section Name: ${s}`);
             }
 
