@@ -3,6 +3,7 @@ const reValue = /^\s*([\w\.\-\_]+)\s*=\s*(.*?)\s*$/;
 const reComment = /^\s*[#;].*$/;
 const reListValue = /^\s+(.*)\s*$/
 const reEscapedChars = /\\([\\nr])/g
+const unsafeNames = ["__proto__", "constructor", "prototype"];
 
 /**
  * Base Error class for all SuperINI errors.
@@ -94,12 +95,16 @@ export function parse(ini: string, options?: ParserOptions): object {
     if (!options) {
         options = {};
     }
+    const emptySectionName = options.emptySectionName ?? "*";
 
     if (options.disallowDuplicatedSections && options.skipEmptySections) {
         throw new ParseError("disallowDuplicatedSections and skipEmptySections were both specified");
     }
 
-    const emptySectionName = options.emptySectionName ?? "*";
+    if (unsafeNames.includes(emptySectionName)) {
+        throw new ParseError(`Invalid Section Name for Empty Section: ${emptySectionName}`);
+    }
+
     const obj: any = Object.create(null);
     let lastSection = emptySectionName;
     let lastList: string | null = null;
@@ -166,7 +171,7 @@ export function parse(ini: string, options?: ParserOptions): object {
         // Parse Values
         const valueMatch = line.match(reValue);
         if (valueMatch && valueMatch[1]) {
-            if (["__proto__", "constructor", "prototype"].includes(valueMatch[1])) {
+            if (unsafeNames.includes(valueMatch[1])) {
                 throw new ParseError(`Invalid Key Name: ${valueMatch[1]}`);
             }
 
