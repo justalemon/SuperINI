@@ -72,9 +72,9 @@ export interface ParserOptions {
      */
     skipEmptySections?: boolean;
     /**
-     * Skips the escape of newlines in strings.
+     * Skips the escape of newlines (\n), carriage returns (\r) and backslashes (\\) in strings.
      */
-    skipNewLineEscape?: boolean;
+    skipCharacterEscapes?: boolean;
     /**
      * The name of the empty section. by default its an asterisk (*).
      */
@@ -193,7 +193,7 @@ export function parse(ini: string, options?: ParserOptions): object {
                 value = value.substring(1, value.length - 1);
             }
 
-            if (options.skipNewLineEscape) {
+            if (options.skipCharacterEscapes) {
                 obj[lastSection][valueMatch[1]] = value;
             } else {
                 obj[lastSection][valueMatch[1]] = value.replace(reEscapedChars, (_, c) => c === "\\" ? "\\" : c === "n" ? "\n" : "\r");
@@ -221,9 +221,9 @@ export function parse(ini: string, options?: ParserOptions): object {
  */
 export interface DumpOptions {
     /**
-     * Skips the escape of newlines in strings.
+     * Skips the escape of newlines (\n), carriage returns (\r) and backslashes (\\) in strings.
      */
-    skipNewLineEscape?: boolean;
+    skipCharacterEscapes?: boolean;
 }
 
 /**
@@ -266,7 +266,7 @@ export function dump(obj: Record<string, Record<string, any>>, options?: DumpOpt
             const value = sectionValues[key];
             const type = typeof(value);
 
-            if (type === "bigint" || type === "boolean" || type === "number" || (type === "string" && options.skipNewLineEscape)) {
+            if (type === "bigint" || type === "boolean" || type === "number" || (type === "string" && options.skipCharacterEscapes)) {
                 str += `${key} = ${value}\n`;
             } else if (type === "string") {
                 str += `${key} = ${value.replaceAll("\\", "\\\\").replaceAll("\n", "\\n").replaceAll("\r", "\\r")}\n`;
