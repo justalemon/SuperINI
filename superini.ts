@@ -235,6 +235,10 @@ export interface DumpOptions {
     skipCharacterEscapes?: boolean;
 }
 
+function escapeUnsafe(s: string, o: DumpOptions) {
+    return o.skipCharacterEscapes ? s : s.replaceAll("\\", "\\\\").replaceAll("\n", "\\n").replaceAll("\r", "\\r");
+}
+
 /**
  * Transform an object into an INI string.
  * @param obj The object to dump.
@@ -269,18 +273,18 @@ export function dump(obj: Record<string, Record<string, any>>, options?: DumpOpt
             continue;
         }
 
-        str += `[${sectionName}]\n`;
+        str += `[${escapeUnsafe(sectionName, options)}]\n`;
 
         for (const key of Object.keys(sectionValues)) {
             const value = sectionValues[key];
             const type = typeof(value);
 
-            if (type === "bigint" || type === "boolean" || type === "number" || (type === "string" && options.skipCharacterEscapes)) {
-                str += `${key} = ${value}\n`;
+            if (type === "bigint" || type === "boolean" || type === "number") {
+                str += `${escapeUnsafe(key, options)} = ${value}\n`;
             } else if (type === "string") {
-                str += `${key} = ${value.replaceAll("\\", "\\\\").replaceAll("\n", "\\n").replaceAll("\r", "\\r")}\n`;
+                str += `${escapeUnsafe(key, options)} = ${escapeUnsafe(value, options)}\n`;
             } else if (Array.isArray(value)) {
-                str += `${key} =\n`;
+                str += `${escapeUnsafe(key, options)} =\n`;
 
                 for (const v of value) {
                     str += `    ${v}\n`;
