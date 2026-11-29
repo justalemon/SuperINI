@@ -15,6 +15,7 @@ jobs:
       - uses: justalemon/VersionPatcher@v0.10
         with:
           version: 0.1.0.${{ github.run_number }}
+          npm-files: "package.json"
       - uses: pnpm/setup@v3.2.0
         with:
           runtime: node@22
