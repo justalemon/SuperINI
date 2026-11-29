@@ -75,6 +75,10 @@ export interface ParserOptions {
      * Skips the escape of newlines in strings.
      */
     skipNewLineEscape?: boolean;
+    /**
+     * The name of the empty section. by default its an asterisk (*).
+     */
+    emptySectionName?: string;
 }
 
 /**
@@ -95,8 +99,9 @@ export function parse(ini: string, options?: ParserOptions): object {
         throw new ParseError("disallowDuplicatedSections and skipEmptySections were both specified");
     }
 
+    const emptySectionName = options.emptySectionName ?? "*";
     const obj: any = Object.create(null);
-    let lastSection = "*";
+    let lastSection = emptySectionName;
     let lastList: string | null = null;
 
     for (let line of ini.split(/\r\n|\r|\n/)) {
@@ -133,7 +138,7 @@ export function parse(ini: string, options?: ParserOptions): object {
 
         // Parse Sections
         const sectionMatch = line.match(reSection);
-        if (sectionMatch && sectionMatch[1]) {
+        if (sectionMatch && sectionMatch[1] !== undefined) {
             if (["__proto__", "constructor", "prototype"].includes(sectionMatch[1])) {
                 throw new ParseError(`Invalid Section Name: ${sectionMatch[1]}`);
             }
@@ -142,7 +147,7 @@ export function parse(ini: string, options?: ParserOptions): object {
                 throw new ParseError(`Section name is empty`);
             }
 
-            if (lastSection !== "*" && !obj[lastSection] && !options.skipEmptySections) {
+            if (lastSection !== emptySectionName && !obj[lastSection] && !options.skipEmptySections) {
                 obj[lastSection] = Object.create(null);
             }
 
@@ -161,7 +166,7 @@ export function parse(ini: string, options?: ParserOptions): object {
                 throw new ParseError(`Invalid Key Name: ${valueMatch[1]}`);
             }
 
-            if (lastSection === "*" && options.disallowKeyWithNoSection) {
+            if (lastSection === emptySectionName && options.disallowKeyWithNoSection) {
                 throw new ParseError(`Detected key with no section: ${valueMatch[1]}`)
             }
 
@@ -200,7 +205,7 @@ export function parse(ini: string, options?: ParserOptions): object {
     }
 
     // Handle last empty section
-    if (lastSection!== "*" && !options.skipEmptySections && !Object.hasOwn(obj, lastSection)) {
+    if (lastSection!== emptySectionName && !options.skipEmptySections && !Object.hasOwn(obj, lastSection)) {
         obj[lastSection] = Object.create(null);
     }
 
