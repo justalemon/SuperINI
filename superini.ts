@@ -1,8 +1,8 @@
 const reSection = /^\s*\[\s*([^\]]*?)\s*\]\s*$/;
 const reValue = /^\s*([\w\.\-\_]+)\s*=\s*(.*?)\s*$/;
 const reComment = /^\s*[#;].*$/;
-const reListValue = /^\s+(.*)\s*$/
-const reEscapedChars = /\\([\\nr])/g
+const reListValue = /^\s+(.*)\s*$/;
+const reEscapedChars = /\\([\\nr])/g;
 const unsafeNames = ["__proto__", "constructor", "prototype"];
 
 /**
