@@ -14,7 +14,7 @@ jobs:
       - uses: actions/checkout@v7.0.1
       - uses: justalemon/VersionPatcher@v0.10
         with:
-          version: 0.1.0.${{ github.run_number }}
+          version: 0.1.0-dev.${{ github.run_number }}
           use-tag: true
           npm-files: "package.json"
       - uses: pnpm/setup@v3.2.0
