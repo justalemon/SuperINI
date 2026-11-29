@@ -230,7 +230,7 @@ export function parse(ini: string, options?: ParserOptions): object {
     }
 
     // Handle last empty section
-    if (lastSection!== emptySectionName && !options.skipEmptySections && !Object.hasOwn(obj, lastSection)) {
+    if ((lastSection !== emptySectionName || emptySectionHeaderExplicit) && !options.skipEmptySections && !Object.hasOwn(obj, lastSection)) {
         obj[lastSection] = Object.create(null);
     }
 

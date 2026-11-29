@@ -63,4 +63,8 @@ describe("testing parser", () => {
     test("empty section exists with disallowed keys", () => {
         expect(parse("[x]\nk=v", { emptySectionName: "x", disallowKeyWithNoSection: true })).toMatchObject({ x: { k: "v" } });
     });
+
+    test("empty section with default key", () => {
+        expect(parse("[*]")).toMatchObject({ "*" : { } });
+    });
 });
