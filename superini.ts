@@ -1,4 +1,4 @@
-const reSection = /^\s*\[\s*([^\]]*?)\s*\]\s*$/;
+const reSection = /^\s*\[\s*?([^\]]*)\s*\]\s*$/;
 const reValue = /^\s*([^=]+?)\s*=\s*(.*?)\s*$/;
 const reComment = /^\s*[#;].*$/;
 const reListValue = /^\s+(.*)\s*$/;
