@@ -117,6 +117,10 @@ export function parse(ini: string, options?: ParserOptions): object {
                 obj[lastSection][lastList] = options.flattenLists ? "" : [];
             }
 
+            if (listMatch[1] === undefined || listMatch[1].length === 0) {
+                continue;
+            }
+
             if (options.flattenLists) {
                 if (obj[lastSection][lastList] === "") {
                     obj[lastSection][lastList] = listMatch[1];
@@ -126,7 +130,6 @@ export function parse(ini: string, options?: ParserOptions): object {
             } else {
                 obj[lastSection][lastList].push(listMatch[1]);
             }
-            continue;
         }
         // Handle empty keys
         if (lastList) {
