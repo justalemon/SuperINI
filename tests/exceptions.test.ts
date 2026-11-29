@@ -52,7 +52,7 @@ describe("check raised exceptions of parser", () => {
         expect(() => parse("[s]\nk=\nk=", { disallowDuplicatedKeys: true })).toThrow("Unable to parse: Detected duplicated key: k in section [s]");
     });
 
-    test("duplicated empty keys", () => {
+    test("disallow duplicated sections and empty sections collision", () => {
         expect(() => parse("", { disallowDuplicatedSections: true, skipEmptySections: true })).toThrow("disallowDuplicatedSections and skipEmptySections were both specified");
     });
 
