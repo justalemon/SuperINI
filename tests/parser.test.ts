@@ -59,4 +59,8 @@ describe("testing parser", () => {
     test("parse with no escaping", () => {
         expect(parse("[a]\nnwl = \\n", { skipCharacterEscapes: true })).toMatchObject({ a: { nwl: "\\n" } });
     });
+
+    test("empty section exists with disallowed keys", () => {
+        expect(parse("[x]\nk=v", { emptySectionName: "x", disallowKeyWithNoSection: true })).toMatchObject({ x: { k: "v" } });
+    });
 });
