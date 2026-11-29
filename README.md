@@ -9,15 +9,71 @@ SuperINI is a simple but easy to use INI parser and dumper library for Node, Bun
 ```ts
 import { parse } from "superini";
 const ini = "[hi]\nkey=value";
-parse(ini);  // { hi: { key: "value" } }
+parse(ini, {});  // { hi: { key: "value" } }
+```
+
+You can provide any of the following parser options:
+
+```ts
+/**
+ * The options for the parser.
+ */
+export interface ParserOptions {
+    /**
+     * Whether the lists should be flattened into a string.
+     */
+    flattenLists?: boolean;
+    /**
+     * Whether to skip the empty keys on each section.
+     */
+    skipEmptyKeys?: boolean;
+    /**
+     * Whether to disallow keys with no sections. Keys with no sections will be grouped under a section *.
+     */
+    disallowKeyWithNoSection?: boolean;
+    /**
+     * Whetheer to disallow duplicated keys. By default, the last key wins.
+     */
+    disallowDuplicatedKeys?: boolean;
+    /**
+     * Whether to disallow duplicated sections.
+     */
+    disallowDuplicatedSections?: boolean;
+    /**
+     * Skip sections that are empty.
+     */
+    skipEmptySections?: boolean;
+    /**
+     * Skips the escape of newlines (\n), carriage returns (\r) and backslashes (\\) in strings.
+     */
+    skipCharacterEscapes?: boolean;
+    /**
+     * The name of the empty section. by default its an asterisk (*).
+     */
+    emptySectionName?: string;
+}
 ```
 
 ### Dumper
 
 ```ts
 import { dump } from "superini";
-const obj = { hi: { key: "value" } }
-dump(obj)  // '[hi]\nkey = value\n'
+const obj = { hi: { key: "value" } };
+dump(obj, {});  // '[hi]\nkey = value\n'
+```
+
+You can provide any of the following dumper options:
+
+```ts
+/**
+ * The options for the dumper.
+ */
+export interface DumpOptions {
+    /**
+     * Skips the escape of newlines (\n), carriage returns (\r) and backslashes (\\) in strings.
+     */
+    skipCharacterEscapes?: boolean;
+}
 ```
 
 ## Remarks
