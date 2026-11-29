@@ -287,7 +287,12 @@ export function dump(obj: Record<string, Record<string, any>>, options?: DumpOpt
                 str += `${escapeUnsafe(key, options)} =\n`;
 
                 for (const v of value) {
-                    str += `    ${v}\n`;
+                    const t = typeof v;
+                    if (Array.isArray(v) || t === "function" || t === "object") {
+                        throw new DumpError("Unexpected Value type in array: " + t);
+                    }
+
+                    str += `    ${escapeUnsafe(v.toString(), options)}\n`;
                 }
             } else {
                 throw new DumpError("Unexpected Value type: " + type);
