@@ -13,7 +13,7 @@ jobs:
     steps:
       - uses: actions/checkout@v7.0.1
       - run: pnpm test
-      - uses: justalemon/VersionPatcher@0.10
+      - uses: justalemon/VersionPatcher@v0.10
         with:
           version: 0.1.0.${{ github.run_number }}
       - uses: pnpm/setup@v3.2.0
