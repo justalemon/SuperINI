@@ -105,8 +105,8 @@ export function parse(ini: string, options?: ParserOptions): object {
     let lastList: string | null = null;
 
     for (let line of ini.split(/\r\n|\r|\n/)) {
-        // Ignore comments
-        if (reComment.test(line)) {
+        // Ignore comments and empty lines
+        if (reComment.test(line) || line.trim().length === 0) {
             continue;
         }
 
