@@ -78,10 +78,9 @@ export interface DumpOptions {
 
 ## Remarks
 
-* Inline comments are currently not supported
-* Keys are ASCII only
-* Nested double quotes are sometimes not handled properly
-* Library is ESM only
+* Quote asymmetry is not guaranteed, as the parser will strip them but not restore them on dump
+* Parse returns an object to mimick JSON.parse by design
+* The library is ESM only, this is done to keep requirements to a minimum (PRs welcome if you need CJS)
 
 [actions-img]: https://img.shields.io/github/actions/workflow/status/justalemon/SuperINI/main.yml?branch=master&label=actions
 [actions-url]: https://github.com/justalemon/SuperINI/actions
