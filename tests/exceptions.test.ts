@@ -55,6 +55,10 @@ describe("check raised exceptions of parser", () => {
     test("duplicated empty keys", () => {
         expect(() => parse("", { disallowDuplicatedSections: true, skipEmptySections: true })).toThrow("disallowDuplicatedSections and skipEmptySections were both specified");
     });
+
+    test("invalid ini - key with no equals nor value", () => {
+        expect(() => parse("[a]\nb")).toThrow("Line is not valid INI: b");
+    });
 });
 
 describe("check prototype pollution parser exceptions", () => {
