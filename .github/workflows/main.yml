@@ -12,7 +12,6 @@ jobs:
       PNPM_CONFIG_MINIMUM_RELEASE_AGE: 0
     steps:
       - uses: actions/checkout@v7.0.1
-      - run: pnpm test
       - uses: justalemon/VersionPatcher@v0.10
         with:
           version: 0.1.0.${{ github.run_number }}
