@@ -57,6 +57,6 @@ describe("testing parser", () => {
         expect(parse("[a]\n[b]")).toMatchObject({ a: {}, b: {} });
     });
     test("parse with no escaping", () => {
-        expect(parse("[a]\nnwl = \\n", { skipNewLineEscape: true })).toMatchObject({ a: { nwl: "\\n" } });
+        expect(parse("[a]\nnwl = \\n", { skipCharacterEscapes: true })).toMatchObject({ a: { nwl: "\\n" } });
     });
 });

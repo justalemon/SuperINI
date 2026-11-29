@@ -39,6 +39,6 @@ describe("dump of objects", () => {
         expect(dump(newLines)).toBe("[a]\ns = hi\\nhello\n");
     });
     test("dump with new lines and no escaping", () => {
-        expect(dump(newLines, { skipNewLineEscape: true })).toBe("[a]\ns = hi\nhello\n");
+        expect(dump(newLines, { skipCharacterEscapes: true })).toBe("[a]\ns = hi\nhello\n");
     });
 });
