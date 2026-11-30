@@ -32,7 +32,7 @@ export interface ParserOptions {
      */
     disallowKeyWithNoSection?: boolean;
     /**
-     * Whetheer to disallow duplicated keys. By default, the last key wins.
+     * Whether to disallow duplicated keys. By default, the last key wins.
      */
     disallowDuplicatedKeys?: boolean;
     /**
@@ -48,7 +48,7 @@ export interface ParserOptions {
      */
     skipCharacterEscapes?: boolean;
     /**
-     * The name of the empty section. by default its an asterisk (*).
+     * The name of the empty section. By default, it's an asterisk (*).
      */
     emptySectionName?: string;
 }
@@ -79,7 +79,7 @@ export interface DumpOptions {
 ## Remarks
 
 * Quote asymmetry is not guaranteed, as the parser will strip them but not restore them on dump
-* Parse returns an object to mimick JSON.parse by design
+* Parse returns an object to mimic JSON.parse by design
 * The library is ESM only, this is done to keep requirements to a minimum (PRs welcome if you need CJS)
 
 [actions-img]: https://img.shields.io/github/actions/workflow/status/justalemon/SuperINI/main.yml?branch=master&label=actions

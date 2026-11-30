@@ -61,7 +61,7 @@ export interface ParserOptions {
      */
     disallowKeyWithNoSection?: boolean;
     /**
-     * Whetheer to disallow duplicated keys. By default, the last key wins.
+     * Whether to disallow duplicated keys. By default, the last key wins.
      */
     disallowDuplicatedKeys?: boolean;
     /**
@@ -77,7 +77,7 @@ export interface ParserOptions {
      */
     skipCharacterEscapes?: boolean;
     /**
-     * The name of the empty section. by default its an asterisk (*).
+     * The name of the empty section. By default, it's an asterisk (*).
      */
     emptySectionName?: string;
 }
